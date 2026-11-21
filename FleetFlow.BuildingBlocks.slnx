@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FleetFlow.SharedKernel/FleetFlow.SharedKernel.csproj" />
+    <Project Path="src/FleetFlow.Contracts/FleetFlow.Contracts.csproj" />
+    <Project Path="src/FleetFlow.BuildingBlocks/FleetFlow.BuildingBlocks.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FleetFlow.BuildingBlocks.Tests/FleetFlow.BuildingBlocks.Tests.csproj" />
+  </Folder>
+</Solution>

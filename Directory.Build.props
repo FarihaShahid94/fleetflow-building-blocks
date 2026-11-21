@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <NoWarn>$(NoWarn);CA1848;CA1711;CA1062;CA2007;CA1515;CA1716;CA1873</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet package metadata. The version comes from the git tag in CI (vX.Y.Z → X.Y.Z). -->
+  <PropertyGroup>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Fariha Shahid</Authors>
+    <PackageProjectUrl>https://github.com/FarihaShahid94/FleetFlow</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/FarihaShahid94/fleetflow-building-blocks</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>fleetflow;outbox;opentelemetry;ddd</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+</Project>

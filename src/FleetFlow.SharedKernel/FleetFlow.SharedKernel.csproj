@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Dependency-free domain primitives (domain events) shared by FleetFlow service domains.</Description>
+  </PropertyGroup>
+  <!-- Dependency-free domain primitives shared by service domain layers. -->
+</Project>
