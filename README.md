@@ -29,7 +29,7 @@ Semantic versioning. Contracts change additively within a major version; a break
 
 ```bash
 git tag v0.1.0
-git push origin v0.1.0   # CI builds, tests, packs and publishes to nuget.org
+git push origin v0.1.0   # CI builds, tests, packs and publishes to nuget.org (Trusted Publishing)
 ```
 
 ## Build
