@@ -11,12 +11,12 @@
 
   <!-- NuGet package metadata. The version comes from the git tag in CI (vX.Y.Z → X.Y.Z). -->
   <PropertyGroup>
-    <VersionPrefix>0.2.0</VersionPrefix>
+    <VersionPrefix>0.3.0</VersionPrefix>
     <Authors>Fariha Shahid</Authors>
     <PackageProjectUrl>https://github.com/FarihaShahid94/FleetFlow</PackageProjectUrl>
     <RepositoryUrl>https://github.com/FarihaShahid94/fleetflow-building-blocks</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>fleetflow;outbox;opentelemetry;ddd</PackageTags>
+    <PackageTags>fleetflow;outbox;opentelemetry;ddd;masstransit;rabbitmq</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>

@@ -16,7 +16,21 @@ using Npgsql;
 namespace FleetFlow.BuildingBlocks.Kafka;
 
 /// <summary>What a handler knows about the message besides its body.</summary>
-public sealed record MessageContext(Guid MessageId, string Topic, int Partition, long Offset, string Key, string? CorrelationId);
+public sealed record MessageContext(Guid MessageId, string Topic, int Partition, long Offset, string Key, string? CorrelationId)
+{
+    /// <summary>
+    /// The DI scope the handler runs in: the same scope as its DbContext. Resolve scoped services from here,
+    /// for example MassTransit's IPublishEndpoint or ISendEndpointProvider, so that commands sent through the
+    /// bus outbox commit in the same transaction as the processed_messages row.
+    /// </summary>
+    public IServiceProvider Services { get; init; } = EmptyServices.Instance;
+
+    private sealed class EmptyServices : IServiceProvider
+    {
+        public static readonly EmptyServices Instance = new();
+        public object? GetService(Type serviceType) => null;
+    }
+}
 
 /// <summary>
 /// Base class for a Kafka consumer whose side effects happen exactly once, even though Kafka
@@ -180,7 +194,7 @@ public abstract partial class IdempotentKafkaConsumer<TDbContext, TMessage> : Ba
         return await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
-            return await ProcessInTransactionAsync(db, message, context, ct);
+            return await ProcessInTransactionAsync(db, message, context with { Services = scope.ServiceProvider }, ct);
         });
     }
 
