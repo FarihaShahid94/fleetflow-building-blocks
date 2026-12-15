@@ -62,6 +62,7 @@ builder.Services.AddKafkaConsumer<ShipmentProjection>();
 
 - Offsets are committed only after the database transaction commits.
 - A redelivered message is detected through `processed_messages` and skipped.
+- A topic can carry several contract types: a consumer only handles messages whose `message-type` header is its own message type (override `Accepts` to change that).
 - A handler that keeps failing is retried 5 times, then copied to `<topic>.<consumer>.dlq`. Unreadable messages go there at once.
 - To replay, start a new consumer group or reset the group's offsets. Idempotency makes it safe.
 

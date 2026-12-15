@@ -25,6 +25,9 @@ public sealed record MessageContext(Guid MessageId, string Topic, int Partition,
     /// </summary>
     public IServiceProvider Services { get; init; } = EmptyServices.Instance;
 
+    /// <summary>The message-type header (the contract name, for example ShipmentCreatedV1), if present.</summary>
+    public string? MessageType { get; init; }
+
     private sealed class EmptyServices : IServiceProvider
     {
         public static readonly EmptyServices Instance = new();
@@ -80,6 +83,14 @@ public abstract partial class IdempotentKafkaConsumer<TDbContext, TMessage> : Ba
     protected abstract string ConsumerName { get; }
 
     protected virtual int MaxAttempts => 5;
+
+    /// <summary>
+    /// A topic can carry several contract types. By default a consumer handles only messages whose
+    /// message-type header is <typeparamref name="TMessage"/>'s name (or that have no header); others are
+    /// skipped without touching the database. Override to change that.
+    /// </summary>
+    protected virtual bool Accepts(MessageContext context) =>
+        context.MessageType is null || context.MessageType == typeof(TMessage).Name;
 
     public string DeadLetterTopic => $"{Topic}.{ConsumerName}.dlq";
 
@@ -141,7 +152,15 @@ public abstract partial class IdempotentKafkaConsumer<TDbContext, TMessage> : Ba
         var context = new MessageContext(
             Guid.TryParse(Header(headers, EventHeaders.MessageId), out var id) ? id : Guid.Empty,
             result.Topic, result.Partition.Value, result.Offset.Value, result.Message.Key,
-            Header(headers, EventHeaders.CorrelationId));
+            Header(headers, EventHeaders.CorrelationId))
+        {
+            MessageType = Header(headers, EventHeaders.MessageType),
+        };
+
+        if (!Accepts(context))
+        {
+            return;
+        }
 
         if (context.MessageId == Guid.Empty)
         {
