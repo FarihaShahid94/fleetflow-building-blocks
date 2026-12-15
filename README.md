@@ -73,6 +73,8 @@ Semantic versioning. Contracts change additively within a major version; a break
 
 ## Release
 
+Services build these packages from source during development (see each service's `build.sh`), so a release is needed only at milestones.
+
 ```bash
 git tag v0.2.0
 git push origin v0.2.0   # CI builds, tests, packs and publishes to nuget.org (Trusted Publishing)
