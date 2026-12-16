@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Versioned public event contracts and Kafka topic names for FleetFlow services.</Description>
+    <Description>Versioned public contracts for FleetFlow services: Kafka events and topic names, RabbitMQ commands, replies and queue names.</Description>
   </PropertyGroup>
 </Project>

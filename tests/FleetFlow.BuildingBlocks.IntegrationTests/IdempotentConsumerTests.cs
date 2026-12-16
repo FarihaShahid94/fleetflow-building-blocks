@@ -127,6 +127,18 @@ public class IdempotentConsumerTests(MessagingFixture fx)
         await Send(2, Guid.NewGuid());   // poison: handler always throws
         await Send(3, Guid.NewGuid());   // must still be processed after the poison message
         await producer.ProduceAsync(topic, new Message<string, string> { Key = "x", Value = "not json" });
+        // Same topic, another contract type: skipped, neither handled nor dead-lettered.
+        await producer.ProduceAsync(topic, new Message<string, string>
+        {
+            Key = shipment.ToString(),
+            Value = $$"""{"shipmentId":"{{shipment}}","number":4}""",
+            Headers = new Headers
+            {
+                { EventHeaders.MessageId, Encoding.UTF8.GetBytes(Guid.NewGuid().ToString()) },
+                { EventHeaders.MessageType, Encoding.UTF8.GetBytes("SomeOtherEventV1") },
+            },
+        });
+        await Send(5, Guid.NewGuid());   // after the skipped one, so we know it was passed
 
         var recorder = Recorder(sp);
         using var cts = new CancellationTokenSource();
@@ -134,13 +146,13 @@ public class IdempotentConsumerTests(MessagingFixture fx)
         try
         {
             var deadline = DateTime.UtcNow.AddSeconds(30);
-            while (await CountAsync<Delivery>(sp) < 2 && DateTime.UtcNow < deadline)
+            while (await CountAsync<Delivery>(sp) < 3 && DateTime.UtcNow < deadline)
             {
                 await Task.Delay(200);
             }
             var dlq = fx.ReadAll(recorder.DeadLetterTopic, 2);
 
-            (await CountAsync<Delivery>(sp)).ShouldBe(2); // #1 once, #3 once
+            (await CountAsync<Delivery>(sp)).ShouldBe(3); // #1 once, #3 once, #5 once; #4 skipped by type
             dlq.Count.ShouldBe(2);                        // the poison event and the unparseable one
             Encoding.UTF8.GetString(dlq[0].Message.Headers.GetLastBytes("dlq-error")).ShouldContain("boom 2");
         }

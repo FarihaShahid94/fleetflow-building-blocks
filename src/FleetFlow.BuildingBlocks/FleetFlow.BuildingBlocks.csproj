@@ -2,7 +2,7 @@
   <PropertyGroup>
     <!-- The Prometheus exporter has only ever shipped as a beta; accept that one prerelease dependency. -->
     <NoWarn>$(NoWarn);NU5104</NoWarn>
-    <Description>FleetFlow service plumbing: transactional outbox with a Kafka publisher, idempotent Kafka consumers, OpenTelemetry defaults, correlation IDs, health checks and ProblemDetails.</Description>
+    <Description>FleetFlow service plumbing: transactional outbox with a Kafka publisher, idempotent Kafka consumers, RabbitMQ commands through MassTransit with an EF outbox, retries and dead-letter queues, OpenTelemetry defaults, correlation IDs, health checks and ProblemDetails.</Description>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -19,6 +19,10 @@
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Exporter.Prometheus.AspNetCore" />
     <PackageReference Include="Confluent.Kafka" />
+    <!-- MassTransit 8 stays Apache 2.0. v9 is commercial, so do not upgrade (ADR 0003). -->
+    <PackageReference Include="MassTransit" />
+    <PackageReference Include="MassTransit.RabbitMQ" />
+    <PackageReference Include="MassTransit.EntityFrameworkCore" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FleetFlow.Contracts\FleetFlow.Contracts.csproj" />
